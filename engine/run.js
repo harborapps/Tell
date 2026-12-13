@@ -61,7 +61,7 @@ if (!leaders.builtAt || now - leaders.builtAt > 55 * 60e3 || process.argv.includ
 }
 
 // 4. which sources let a browser (GitHub Pages origin) read them?
-const ORIGIN = 'https://jbecher728.github.io';
+const ORIGIN = 'https://harborapps.github.io';
 const probes = [
   ['polymarket-search', 'GET', 'https://gamma-api.polymarket.com/public-search?q=coinman2&search_profiles=true'],
   ['polymarket-activity-v2', 'GET', 'https://data-api.polymarket.com/v2/activity?user=0x55be7aa03ecfbe37aa5460db791205f7ac9ddca3&limit=1'],

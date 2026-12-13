@@ -2,7 +2,7 @@ import { polymarketResolve, polymarketHistory, hyperliquidHistory, isAddress } f
 import { xrayPolymarket, xrayHyperliquid, KINGS, PATTERNS, PLAYBOOKS, PLAYBOOK_RULES } from './lib/xray.js';
 import { probAbove, kalshiFee } from './lib/pricing.js';
 
-const DATA = 'https://raw.githubusercontent.com/jbecher728/Tell/data';
+const DATA = 'https://raw.githubusercontent.com/harborapps/Tell/data';
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (v, d = 0) => (Number.isFinite(v) ? `${v < 0 ? '−' : ''}$${Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d })}` : '—');

@@ -2,7 +2,7 @@
 
 Tell reads the giveaways of top trading bots on Polymarket and Hyperliquid: what they trade, whether it was skill or luck, and whether their edge still works. It then paper trades the strategy that held up on Kalshi, US-friendly and free to run.
 
-**App:** https://jbecher728.github.io/Tell/ (add it to your home screen)
+**App:** https://harborapps.github.io/Tell/ (add it to your home screen)
 
 ## What's inside
 
