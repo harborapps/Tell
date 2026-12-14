@@ -1,6 +1,6 @@
 // App shell cache. Data requests (APIs, raw GitHub) always go to the network.
-const CACHE = 'tell-v5';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'lib/sources.js', 'lib/xray.js', 'lib/pricing.js', 'icon.svg', 'manifest.webmanifest'];
+const CACHE = 'tell-v6';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'copier.js', 'lib/sources.js', 'lib/xray.js', 'lib/pricing.js', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

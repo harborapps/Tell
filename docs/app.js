@@ -1,6 +1,7 @@
 import { polymarketResolve, polymarketHistory, hyperliquidHistory, isAddress } from './lib/sources.js';
 import { xrayPolymarket, xrayHyperliquid, KINGS, PATTERNS, PLAYBOOKS, PLAYBOOK_RULES, VENUES, VENUE_NOTE } from './lib/xray.js';
 import { probAbove, kalshiFee } from './lib/pricing.js';
+import { initCopier } from './copier.js';
 
 const DATA = 'https://raw.githubusercontent.com/harborapps/Tell/data';
 const $ = (s, el = document) => el.querySelector(s);
@@ -17,6 +18,7 @@ function showTab(name) {
   document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === `tab-${name}`));
   if (name === 'strategy') loadStrategy();
+  if (name === 'copier') copier?.show();
   scrollTo(0, 0);
 }
 
@@ -81,7 +83,7 @@ async function openKing(k) {
     const res = await fetch(`${DATA}/kings/${k.name}.json`, { cache: 'no-cache' });
     if (!res.ok) throw new Error('not built yet');
     const j = await res.json();
-    out.innerHTML = renderReport(j.report, { title: k.name, sub: `Updated ${ago(j.builtAt)}`, king: k });
+    out.innerHTML = renderReport(j.report, { title: k.name, sub: `Updated ${ago(j.builtAt)}`, king: k, wallet: k.wallet });
   } catch {
     runXray(k.wallet, k);
   }
@@ -108,7 +110,7 @@ async function runXray(input, king) {
       setLoading('Reading public trades…');
       const h = await polymarketHistory(wallet, { max: 5000, onProgress: (n) => setLoading(`Read ${n.toLocaleString()} actions…`) });
       if (!h.activity.length) throw new Error('No trades found for that wallet.');
-      out.innerHTML = renderReport(xrayPolymarket(h), { title: name || short(wallet), sub: 'Polymarket · live', king });
+      out.innerHTML = renderReport(xrayPolymarket(h), { title: name || short(wallet), sub: 'Polymarket · live', king, wallet });
     }
   } catch (e) {
     const cors = /Failed to fetch|NetworkError|Load failed/i.test(e.message);
@@ -134,7 +136,7 @@ function spark(daily) {
 const bars = (items) => `<div class="bars">${items.map((i) => `<div class="bar"><span>${esc(i.label)}</span><span class="pct">${pct(i.share)}</span><div class="track"><div class="fill" style="width:${Math.max(2, i.share * 100)}%"></div></div></div>`).join('')}</div>`;
 const stat = (k, v, cls = '') => `<div class="stat"><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`;
 
-function renderReport(r, { title, sub, king }) {
+function renderReport(r, { title, sub, king, wallet }) {
   const P = r.patternInfo || PATTERNS[r.pattern];
   const s = r.skill, w = r.working;
   const pm = r.source === 'polymarket';
@@ -203,6 +205,10 @@ function renderReport(r, { title, sub, king }) {
     </dl>
     ${r.pattern === 'option' ? `<p><button class="ghost" onclick="document.querySelector('[data-tab=strategy]').click()">See it on paper →</button></p>` : ''}
   </div>
+
+  ${pm && wallet ? `<div class="card"><h3 style="margin-top:0">Copy this bot</h3>
+    <p class="small">${r.pattern === 'option' ? 'This bot trades crypto price levels, so your copier can mirror it on Kalshi, starting on paper.' : 'This bot\'s pattern doesn\'t match Kalshi markets well. Most of its trades would be skipped, but you can watch it on paper.'}</p>
+    <div class="btn-row"><button class="${r.pattern === 'option' ? 'go' : 'ghost'}" data-follow="${esc(wallet)}" data-name="${esc(title)}">Follow on paper</button></div></div>` : ''}
 
   <div class="card pb">
     <h3 style="margin-top:0">Use it yourself</h3>
@@ -316,6 +322,22 @@ function niceTitle(x) {
   if (x.strike) return `${x.yesIsAbove ? 'above' : 'below'} ${money(x.strike)}`;
   return x.title || x.ticker;
 }
+
+// ---------- copier ----------
+const copier = initCopier({
+  $, esc, money, pct, ago, short, KINGS, showTab,
+  getLeaders: () => leaders,
+  xray: (w) => {
+    showTab('xray');
+    document.querySelector('[data-src=polymarket]').click();
+    $('#xray-input').value = w;
+    runXray(w);
+  },
+});
+$('#xray-out').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-follow]');
+  if (b) copier.follow(b.dataset.follow, b.dataset.name);
+});
 
 // ---------- installable ----------
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

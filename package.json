@@ -6,7 +6,9 @@
   "type": "module",
   "engines": { "node": ">=18" },
   "scripts": {
-    "test": "node engine/test.js",
+    "test": "node engine/test.js && node copier/test.js",
+    "copier": "node copier/node.js",
+    "copier:setup": "node copier/setup.js",
     "tick": "node engine/run.js --data data"
   }
 }

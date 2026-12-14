@@ -10,6 +10,7 @@ Tell reads the giveaways of top trading bots on Polymarket and Hyperliquid: what
 |---|---|
 | **X-Ray** | Paste a Polymarket username or wallet, or a Hyperliquid wallet. Shows the bot's pattern, skill-or-luck stats, last 30/60/90 days vs lifetime, how rule changes hit it, and how to trade it elsewhere. |
 | **Strategy** | coinman2's option-pricing rules, paper trading Kalshi's Bitcoin and Ether price markets every 5 minutes. |
+| **Copier** | Connects to your own copier (Cloudflare, home computer or server) that copies up to 10 bots onto Kalshi within a minute, scaled to your bankroll. Paper first; real money only after a proven month, with hard limits. See `copier/README.md`. |
 | **Guide** | The three kings (coinman2, gabagool22, 0x8dxd): their rules and why two stopped. |
 
 ## How it runs
