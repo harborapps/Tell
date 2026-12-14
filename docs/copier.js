@@ -124,6 +124,15 @@ export function initCopier(h) {
     </div>
 
     <div class="card">
+      <h3 style="margin-top:0">Paper trial</h3>
+      ${s.paperBypass
+        ? `<p><b class="warn-t">Skipped with password.</b> Any bot you switch to real money trades right away, within your limits.</p>
+           <div class="btn-row"><button class="ghost" id="cp-relock">Bring back the 30-day paper trial</button></div>`
+        : `<p class="small">Bots normally need 30 days on paper, 20+ settled trades and a profit before real money. Enter the password to skip that.</p>
+           <div class="row" style="margin-top:8px"><input id="cp-pw" type="password" placeholder="Password" autocomplete="off"><button class="primary" id="cp-unlock">Unlock</button></div>`}
+    </div>
+
+    <div class="card">
       <h3 style="margin-top:0">Bots you follow (${s.bots.length}/10)</h3>
       ${s.bots.length ? ranked.map((b) => botHtml(b, rank.get(b.wallet), s)).join('') : '<p class="muted">None yet. Add up to 10 below. They all start on paper.</p>'}
     </div>
@@ -171,7 +180,7 @@ export function initCopier(h) {
         ${statRow('Paper settled', `${p.settled}${p.settled ? ` · ${pct(p.wins / p.settled)} won` : ''}`)}
         ${live || lv.settled || lv.open ? statRow('Real profit', money(lv.pnl, 2), sign(lv.pnl)) + statRow('Real open', `${lv.open} (${money(lv.openCost, 2)})`) : ''}
       </div>
-      ${e.eligible ? '<p class="good-t small"><b>Proven on paper.</b> Eligible for real money.</p>' : `<p class="muted small">Real money unlocks after: ${esc(e.reasons.join(', '))}.</p>`}
+      ${e.bypassed ? '<p class="warn-t small"><b>Paper trial skipped.</b> Can use real money now.</p>' : e.eligible ? '<p class="good-t small"><b>Proven on paper.</b> Eligible for real money.</p>' : `<p class="muted small">Real money unlocks after: ${esc(e.reasons.join(', '))}.</p>`}
       <div class="btn-row">
         ${live ? `<button class="ghost" data-mode="paper" data-w="${b.wallet}">Back to paper</button>`
           : `<button class="go" data-mode="live" data-w="${b.wallet}" ${e.eligible ? '' : 'disabled'}>Use real money</button>`}
@@ -231,6 +240,13 @@ export function initCopier(h) {
       if (confirm('Allow real-money copies?\n\nOnly bots you switch to "Use real money" (after a proven month on paper) will trade, within your limits. You can turn this off any time.')) update({ liveEnabled: true }, 'Real money allowed');
     });
     $('#cp-live-off') && ($('#cp-live-off').onclick = () => update({ liveEnabled: false }, 'Real money is OFF'));
+    $('#cp-unlock') && ($('#cp-unlock').onclick = () => {
+      const pw = $('#cp-pw').value;
+      if (!pw) return;
+      if (!confirm('Skip the paper trial?\n\nBots you switch to real money will start trading real money right away, with no track record. Your limits still apply.')) return;
+      update({ unlockPassword: pw }, 'Paper trial skipped');
+    });
+    $('#cp-relock') && ($('#cp-relock').onclick = () => update({ paperBypass: false }, '30-day paper trial is back'));
     $('#cp-disconnect').onclick = () => { if (confirm('Forget this copier on this phone? The copier keeps running.')) { save(null); status = null; refresh(); } };
     $('#cp-save').onclick = () => update({
       bankroll: Number($('#cp-bank').value),
