@@ -424,3 +424,25 @@ export const PLAYBOOKS = {
   },
 };
 export const PLAYBOOK_RULES = [PAPER_FIRST, SIZE_RULE];
+
+// ---------- Where to trade it (US) ----------
+// Regulated US venues as of Dec 2026. New York is suing several of these; check the app before depositing.
+const V = {
+  robinhood: { name: 'Robinhood', how: 'Prediction markets → Crypto. Hourly, daily and 15-minute Bitcoin/Ether price contracts (Kalshi and other exchanges, settled on CF Benchmarks).' },
+  kalshi: { name: 'Kalshi', how: 'Crypto → Bitcoin/Ether price markets. The same markets Tell paper trades.' },
+  polyus: { name: 'Polymarket US app', how: 'US-regulated app, separate from the global Polymarket the bots use. Market lists differ, so check for a matching market.' },
+  coinbase: { name: 'Coinbase', how: 'Spot crypto, plus prediction markets inside the app.' },
+  futures: { name: 'A futures broker', how: 'CME micro Bitcoin/Ether futures for shorting or hedging. Needs futures approval.' },
+};
+export const VENUES = {
+  option: [V.robinhood, V.kalshi, V.polyus],
+  pair: [V.kalshi, V.robinhood],
+  speed: [],
+  nearcertain: [V.kalshi, V.robinhood, V.polyus],
+  discretionary: [V.kalshi, V.polyus, V.robinhood],
+  hlmaker: [V.coinbase],
+  hlfunding: [V.coinbase, V.futures],
+  hlspeed: [],
+  hldirectional: [V.coinbase, V.futures, V.kalshi],
+};
+export const VENUE_NOTE = 'New York is suing Kalshi, Polymarket US, Coinbase and Gemini over prediction markets. All still operate in New York today, but that can change. Not legal or financial advice.';

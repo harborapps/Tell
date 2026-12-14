@@ -1,5 +1,5 @@
 import { polymarketResolve, polymarketHistory, hyperliquidHistory, isAddress } from './lib/sources.js';
-import { xrayPolymarket, xrayHyperliquid, KINGS, PATTERNS, PLAYBOOKS, PLAYBOOK_RULES } from './lib/xray.js';
+import { xrayPolymarket, xrayHyperliquid, KINGS, PATTERNS, PLAYBOOKS, PLAYBOOK_RULES, VENUES, VENUE_NOTE } from './lib/xray.js';
 import { probAbove, kalshiFee } from './lib/pricing.js';
 
 const DATA = 'https://raw.githubusercontent.com/harborapps/Tell/data';
@@ -216,7 +216,8 @@ function playbookHtml(pattern) {
   const pb = PLAYBOOKS[pattern];
   if (!pb) return '';
   return `<p><b>${esc(pb.verdict)}</b></p>
-    <div class="lbl">Where</div><p>${esc(pb.where)}</p>
+    <div class="lbl">Where to trade it (US)</div>
+    ${(VENUES[pattern] || []).length ? `<ul>${VENUES[pattern].map((v) => `<li><b>${esc(v.name)}:</b> ${esc(v.how)}</li>`).join('')}</ul><p class="muted small">${esc(VENUE_NOTE)}</p>` : `<p>${esc(pb.where)}</p>`}
     <div class="lbl">Steps</div><ol>${pb.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
     ${pb.tools.length ? `<div class="lbl">You'll need</div><ul>${pb.tools.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     <div class="lbl">Watch out for</div><ul>${pb.risks.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
