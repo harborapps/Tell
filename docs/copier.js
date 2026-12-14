@@ -219,8 +219,8 @@ export function initCopier(h) {
 
   async function update(patch, msg) {
     if (busy) return; busy = true;
-    try { status = await api('POST', '/config', patch); out().innerHTML = dashHtml(status); bindDash(); if (msg) flash(msg); }
-    catch (e) { alert(e.message); }
+    try { status = await api('POST', '/config', patch); out().innerHTML = dashHtml(status); bindDash(); if (msg) flash(msg); return true; }
+    catch (e) { alert(e.message); return false; }
     finally { busy = false; }
   }
   const flash = (m) => { const d = document.createElement('div'); d.className = 'card'; d.style.cssText = 'position:fixed;left:14px;right:14px;bottom:80px;z-index:9;text-align:center'; d.textContent = m; document.body.append(d); setTimeout(() => d.remove(), 2200); };
@@ -246,7 +246,7 @@ export function initCopier(h) {
       const pw = $('#cp-pw').value;
       if (!pw) return;
       if (!confirm('Skip the paper trial?\n\nBots you switch to real money will start trading real money right away, with no track record. Your limits still apply.')) return;
-      update({ unlockPassword: pw }).then(() => flash(status.paperBypass ? 'Paper trial skipped' : 'Your copier ignored the password: it needs updating'));
+      update({ unlockPassword: pw }).then((ok) => ok && flash(status.paperBypass ? 'Paper trial skipped' : 'Your copier ignored the password: it needs updating'));
     });
     $('#cp-relock') && ($('#cp-relock').onclick = () => update({ paperBypass: false }, '30-day paper trial is back'));
     $('#cp-disconnect').onclick = () => { if (confirm('Forget this copier on this phone? The copier keeps running.')) { save(null); status = null; refresh(); } };
