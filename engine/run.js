@@ -1,6 +1,6 @@
 // Runs every 5 minutes on GitHub Actions.
 //   node engine/run.js --data <folder>
-// 1. Settles and places paper trades (Kalshi, coinman2 rules)
+// 1. Settles and places paper trades (Kalshi, option-pricing rules)
 // 2. Refreshes the three kings' X-Rays about once an hour
 // Results are JSON files the web app reads.
 
@@ -52,10 +52,15 @@ for (const k of KINGS) {
 const leadersFile = path.join(dataDir, 'leaders.json');
 const leaders = readJson(leadersFile, { polymarket: [], hyperliquid: [] });
 if (!leaders.builtAt || now - leaders.builtAt > 55 * 60e3 || process.argv.includes('--force')) {
-  for (const [key, fn] of [['polymarket', polymarketLeaders], ['hyperliquid', hyperliquidLeaders]]) {
-    try { leaders[key] = await fn(); status.steps[`leaders-${key}`] = { ok: true, count: leaders[key].length, bots: leaders[key].filter((r) => r.bot).length }; }
-    catch (e) { status.steps[`leaders-${key}`] = { ok: false, error: e.message }; }
-  }
+  try {
+    const pm = await polymarketLeaders();
+    leaders.polymarket = pm.top; leaders.copyable = pm.copyable;
+    status.steps['leaders-polymarket'] = { ok: true, count: pm.top.length, copyable: pm.copyable.length };
+  } catch (e) { status.steps['leaders-polymarket'] = { ok: false, error: e.message }; }
+  try {
+    leaders.hyperliquid = await hyperliquidLeaders();
+    status.steps['leaders-hyperliquid'] = { ok: true, count: leaders.hyperliquid.length };
+  } catch (e) { status.steps['leaders-hyperliquid'] = { ok: false, error: e.message }; }
   leaders.builtAt = now;
   writeJson(leadersFile, leaders);
 }

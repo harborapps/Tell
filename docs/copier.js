@@ -39,7 +39,7 @@ export function initCopier(h) {
         <li><b>Hard limits:</b> max per trade, max money in open bets, daily loss stop, daily trade cap, and an off switch.</li>
         <li><b>Your keys stay yours:</b> the copier runs on your own account. Tell never sees your Kalshi key.</li>
       </ul>
-      <p class="muted small">Only crypto price-level bots (like coinman2) can be copied. Speed and pair bots lose their edge within seconds.</p>
+      <p class="muted small">Only bots that trade Bitcoin/Ether price levels can be copied; Tell tags them COPY in the top lists. Speed and pair bots lose their edge within seconds.</p>
     </div>
 
     <div class="card">
@@ -184,9 +184,12 @@ export function initCopier(h) {
 
   function suggestions(s) {
     const have = new Set(s.bots.map((b) => b.wallet));
-    const top = (getLeaders()?.polymarket || []).map((x, i) => ({ wallet: x.wallet, name: x.name && !/^0x/.test(x.name) ? x.name : short(x.wallet), note: `#${i + 1} this month` }));
-    const ex = KINGS.filter((k) => k.pattern === 'option').map((k) => ({ wallet: k.wallet, name: k.name, note: 'example' }));
-    return [...ex, ...top].filter((x) => !have.has(x.wallet)).slice(0, 11);
+    const L = getLeaders() || {};
+    const nm = (x) => (x.name && !/^0x/.test(x.name) ? x.name : short(x.wallet));
+    const copyable = (L.copyable || []).map((x) => ({ wallet: x.wallet, name: nm(x), note: `copyable · +$${Math.round(x.pnl / 1000)}k this month` }));
+    const top = (L.polymarket || []).filter((x) => !x.copyable).map((x) => ({ wallet: x.wallet, name: nm(x), note: 'top bot, mostly not copyable' }));
+    const seen = new Set();
+    return [...copyable, ...top].filter((x) => !have.has(x.wallet) && !seen.has(x.wallet) && seen.add(x.wallet)).slice(0, 12);
   }
 
   // ---------- actions ----------

@@ -1,6 +1,10 @@
 // Top performing bots this month on Polymarket and Hyperliquid.
 // Leaderboards rank traders, not bots, so each top wallet gets a pace check:
 // a wallet that averages 100+ trades a day is tagged as a bot.
+// Each Polymarket bot is also checked for whether the copier can mirror it:
+// at least 40% of its recent buying must be Bitcoin/Ether above/below markets.
+
+import { parseThreshold } from '../copier/core.js';
 
 const BOT_PACE = 100; // trades per day
 const pick = (o, ...keys) => { for (const k of keys) if (o?.[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; };
@@ -35,7 +39,7 @@ export async function polymarketLeaders() {
   let rows = [];
   for (const category of ['crypto', 'overall']) {
     try {
-      const j = await getJson(`https://data-api.polymarket.com/v2/leaderboard?time_period=month&category=${category}&sort_by=PNL&limit=40`);
+      const j = await getJson(`https://data-api.polymarket.com/v2/leaderboard?time_period=month&category=${category}&sort_by=PNL&limit=60`);
       rows = (Array.isArray(j) ? j : j.data || []).map((r) => ({
         wallet: String(pick(r, 'proxy_wallet', 'proxyWallet', 'user', 'user_id', 'wallet', 'address') || '').toLowerCase(),
         name: pick(r, 'user_name', 'userName', 'name', 'pseudonym') || null,
@@ -46,13 +50,25 @@ export async function polymarketLeaders() {
       if (rows.length) break;
     } catch (e) { if (category === 'overall') throw e; }
   }
-  const checked = await pool(rows.slice(0, 30), 5, async (r) => {
+  const checked = await pool(rows.slice(0, 50), 5, async (r) => {
     const j = await getJson(`https://data-api.polymarket.com/v2/activity?user=${r.wallet}&limit=1000&type=TRADE`);
     const list = Array.isArray(j) ? j : j.data || [];
     const p = pace(list.map((a) => Number(pick(a, 'timestamp')) * 1000));
-    return { ...r, pace: Math.round(p), bot: p >= BOT_PACE };
+    let all = 0, ok = 0;
+    for (const a of list) {
+      if (String(pick(a, 'side') || '').toUpperCase() !== 'BUY') continue;
+      const usd = Number(pick(a, 'usdc_size', 'usdcSize')) || Number(pick(a, 'size')) * Number(pick(a, 'price')) || 0;
+      all += usd;
+      if (!parseThreshold(pick(a, 'title') || '').unsupported) ok += usd;
+    }
+    const copyShare = all ? ok / all : 0;
+    return { ...r, pace: Math.round(p), bot: p >= BOT_PACE, copyShare: Math.round(copyShare * 100) / 100, copyable: copyShare >= 0.4 };
   });
-  return finish(checked.filter((r) => r && r.wallet));
+  const good = checked.filter((r) => r && r.wallet && !r.error);
+  return {
+    top: finish(good),
+    copyable: good.filter((r) => r.copyable && r.pnl > 0).sort((a, b) => b.pnl - a.pnl).slice(0, 10),
+  };
 }
 
 export async function hyperliquidLeaders() {

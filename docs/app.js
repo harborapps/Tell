@@ -25,7 +25,7 @@ function showTab(name) {
 // ---------- X-Ray ----------
 let source = 'polymarket';
 const hints = {
-  polymarket: 'Every Polymarket trade is public. Paste a username (like coinman2) or a wallet.',
+  polymarket: 'Every Polymarket trade is public. Paste a username or a wallet.',
   hyperliquid: 'Every Hyperliquid fill is public. Paste a 0x wallet address.',
 };
 document.querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => {
@@ -58,7 +58,10 @@ function renderLeaders() {
   if (!list.length) { el.innerHTML = leaders ? '' : '<div class="chip-h">Top bots this month: loading…</div>'; return; }
   const bots = list.filter((x) => x.bot).length;
   el.innerHTML = `<div class="chip-h">${bots === list.length ? 'Top 10 bots' : `Top ${list.length} (${bots} bots)`} this month · updated ${ago(leaders.builtAt)}</div>
-    <div class="chips">${list.map((x, i) => `<button type="button" class="chip" data-wallet="${esc(x.wallet)}">${i + 1}. ${esc(x.name && !/^0x/.test(x.name) ? x.name : short(x.wallet))}<span class="up">${x.pnl >= 0 ? '+' : '−'}$${compact(Math.abs(x.pnl))}</span>${x.bot ? '<span class="tagb">BOT</span>' : ''}</button>`).join('')}</div>`;
+    <div class="chips">${list.map((x, i) => `<button type="button" class="chip" data-wallet="${esc(x.wallet)}">${i + 1}. ${esc(x.name && !/^0x/.test(x.name) ? x.name : short(x.wallet))}<span class="up">${x.pnl >= 0 ? '+' : '−'}$${compact(Math.abs(x.pnl))}</span>${x.copyable ? '<span class="tagb" style="color:var(--good)">COPY</span>' : x.bot ? '<span class="tagb">BOT</span>' : ''}</button>`).join('')}</div>`
+  const cp = source === 'polymarket' ? (leaders?.copyable || []) : [];
+  if (cp.length) el.innerHTML += `<div class="chip-h">Copyable this month (Bitcoin/Ether price levels)</div>
+    <div class="chips">${cp.map((x) => `<button type="button" class="chip" data-wallet="${esc(x.wallet)}">${esc(x.name && !/^0x/.test(x.name) ? x.name : short(x.wallet))}<span class="up">+$${compact(x.pnl)}</span><span class="tagb" style="color:var(--good)">COPY</span></button>`).join('')}</div>`;
 }
 $('#leaders').addEventListener('click', (e) => {
   const b = e.target.closest('[data-wallet]');
@@ -280,7 +283,7 @@ function renderStrategy(s) {
   const mkt = (s.market || []).map((m) => `${m.asset} ${money(m.spot)} · vol ${pct(m.vol)}`).join(' &nbsp;·&nbsp; ');
   return `
   <div class="card">
-    <div class="king-h"><h2>coinman2 rules on Kalshi</h2><span class="pill warn">Paper</span></div>
+    <div class="king-h"><h2>Option-pricing strategy on Kalshi</h2><span class="pill warn">Paper</span></div>
     <p class="muted small">Last run ${s.lastRun ? ago(Date.parse(s.lastRun)) : '—'} · ${mkt}</p>
     ${spark(daily)}
     <div class="stats">

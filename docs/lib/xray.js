@@ -339,7 +339,7 @@ export const PLAYBOOKS = {
       'Log every trade (price paid, fair price, result). After 50 trades, check: did your 3¢ edges actually win more than they cost?',
     ],
     tools: ['Tell\'s fair-price calculator', 'Tell\'s Strategy tab (live edges and volatility)', 'A spreadsheet or notes app for your log'],
-    risks: ['The model can be wrong: when Bitcoin is calm after a wild week, it overestimates moves and "bargains" are fake.', 'Kalshi settles on CF Benchmarks prices, which can differ slightly from Coinbase.', 'Long losing streaks happen. coinman2 had a −$145k day.'],
+    risks: ['The model can be wrong: when Bitcoin is calm after a wild week, it overestimates moves and "bargains" are fake.', 'Kalshi settles on CF Benchmarks prices, which can differ slightly from Coinbase.', 'Long losing streaks happen, even to the bots that made this strategy famous.'],
   },
   pair: {
     verdict: 'Not worth doing by hand. After fees the gap almost never appears, and when it does, bots take it in milliseconds.',

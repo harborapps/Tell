@@ -1,4 +1,4 @@
-// coinman2's option-pricing loop, on paper, on Kalshi.
+// The option-pricing loop, on paper, on Kalshi.
 // Rules: model the real chance from live price + realized volatility,
 // buy the side priced below that chance (after fees), only 20–95¢,
 // skip when the market's volatility and ours disagree by more than 1.5×,
