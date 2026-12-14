@@ -108,7 +108,9 @@ export function initCopier(h) {
     const rank = new Map(ranked.map((b, i) => [b.wallet, i + 1]));
     const liveBots = s.bots.filter((b) => b.mode === 'live').length;
     const stale = !s.lastTick || Date.now() - s.lastTick > 20 * 60e3;
+    const outdated = s.paperBypass === undefined;
     return `
+    ${outdated ? `<div class="card banner live"><b>Your copier is running old code.</b> Newer features, like the paper-trial password, won't work until it's updated. On Cloudflare, update the GitHub copy your copier deploys from (for example <code>tell-run</code>) with the latest from harborapps/Tell. On a computer or server, run <code>git pull</code> in the Tell folder and restart it.</div>` : ''}
     <div class="card">
       <div class="king-h"><h2>Your copier</h2><span class="pill ${s.paused ? 'warn' : stale ? 'bad' : 'good'}">${s.paused ? 'Paused' : stale ? 'Not checking in' : 'Running'}</span></div>
       <p class="muted small">Last check ${s.lastTick ? ago(s.lastTick) : 'never'} · ${s.hasKeys ? 'Kalshi key connected' : 'no Kalshi key (paper only)'}${s.balance !== null ? ` · Kalshi balance ${money(s.balance, 2)}` : ''}</p>
@@ -244,7 +246,7 @@ export function initCopier(h) {
       const pw = $('#cp-pw').value;
       if (!pw) return;
       if (!confirm('Skip the paper trial?\n\nBots you switch to real money will start trading real money right away, with no track record. Your limits still apply.')) return;
-      update({ unlockPassword: pw }, 'Paper trial skipped');
+      update({ unlockPassword: pw }).then(() => flash(status.paperBypass ? 'Paper trial skipped' : 'Your copier ignored the password: it needs updating'));
     });
     $('#cp-relock') && ($('#cp-relock').onclick = () => update({ paperBypass: false }, '30-day paper trial is back'));
     $('#cp-disconnect').onclick = () => { if (confirm('Forget this copier on this phone? The copier keeps running.')) { save(null); status = null; refresh(); } };
