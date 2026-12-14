@@ -1,5 +1,5 @@
 // App shell cache. Data requests (APIs, raw GitHub) always go to the network.
-const CACHE = 'tell-v9';
+const CACHE = 'tell-v10';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'copier.js', 'lib/sources.js', 'lib/xray.js', 'lib/pricing.js', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {

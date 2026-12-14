@@ -150,6 +150,7 @@ export function initCopier(h) {
       <h3 style="margin-top:0">Money and limits</h3>
       <div class="calc-grid">
         <label>Your bankroll $<input id="cp-bank" inputmode="decimal" value="${s.bankroll}"></label>
+        <label>Min per trade $<input id="cp-min" inputmode="decimal" value="${L.minPerTrade ?? 0}"></label>
         <label>Max per trade $<input id="cp-mpt" inputmode="decimal" value="${L.maxPerTrade}"></label>
         <label>Max in open bets $<input id="cp-mol" inputmode="decimal" value="${L.maxOpenLive}"></label>
         <label>Daily loss stop $<input id="cp-dll" inputmode="decimal" value="${L.dailyLossLimit}"></label>
@@ -157,7 +158,8 @@ export function initCopier(h) {
         <label>Max price above bot ¢<input id="cp-slip" inputmode="numeric" value="${Math.round(L.maxSlippage * 100)}"></label>
       </div>
       <div class="btn-row"><button class="primary" id="cp-save" style="padding:10px 16px">Save</button></div>
-      <p class="muted small">Bankroll sets the copy size: your bankroll ÷ the bot's size × the bot's bet. The limits apply to real money; paper copies use bankroll and max per trade.</p>
+      <p class="muted small">Copy size = the bot's bet × your bankroll ÷ the bot's size, raised to your min and capped at your max. Big bots scale to pennies on a small bankroll, so the min per trade is what makes small accounts trade at all. Kalshi's smallest bet is one contract (1–99¢).</p>
+      ${s.bots.some((b) => b.capital && (s.bankroll / b.capital) * 5000 < 0.5) && !(L.minPerTrade > 0) ? '<p class="warn-t small">Your bankroll is tiny next to these bots, so most copies will be skipped as too small. Set a Min per trade (for example $1).</p>' : ''}
     </div>
 
     <div class="card">
@@ -177,6 +179,7 @@ export function initCopier(h) {
     return `<div class="botc">
       <div class="king-h"><b>#${rank} ${esc(b.name || short(b.wallet))}</b><span class="pill ${live ? 'bad' : 'warn'}">${live ? 'Real money' : 'Paper'}</span></div>
       <p class="muted small">${e.days} days on paper${b.capital ? ` · bot size ${money(b.capital)}` : ''}</p>
+      <p class="small">Today: <b>${b.today.seen}</b> bot trades seen · <b>${b.today.copied}</b> copied · <b>${b.today.skipped}</b> skipped${b.today.busy ? ` · <span class="muted">${b.today.busy} busy retries</span>` : ''}</p>
       <div class="stats">
         ${statRow('Paper profit', money(p.pnl, 2), sign(p.pnl))}
         ${statRow('Paper settled', `${p.settled}${p.settled ? ` · ${pct(p.wins / p.settled)} won` : ''}`)}
@@ -252,7 +255,7 @@ export function initCopier(h) {
     $('#cp-disconnect').onclick = () => { if (confirm('Forget this copier on this phone? The copier keeps running.')) { save(null); status = null; refresh(); } };
     $('#cp-save').onclick = () => update({
       bankroll: Number($('#cp-bank').value),
-      limits: { maxPerTrade: Number($('#cp-mpt').value), maxOpenLive: Number($('#cp-mol').value), dailyLossLimit: Number($('#cp-dll').value), maxTradesPerDay: Number($('#cp-mtd').value), maxSlippage: Number($('#cp-slip').value) / 100 },
+      limits: { minPerTrade: Number($('#cp-min').value), maxPerTrade: Number($('#cp-mpt').value), maxOpenLive: Number($('#cp-mol').value), dailyLossLimit: Number($('#cp-dll').value), maxTradesPerDay: Number($('#cp-mtd').value), maxSlippage: Number($('#cp-slip').value) / 100 },
     }, 'Saved');
     const add = (wallet, name) => {
       wallet = String(wallet).trim().toLowerCase();
