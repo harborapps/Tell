@@ -178,7 +178,7 @@ export function initCopier(h) {
     const live = b.mode === 'live';
     return `<div class="botc">
       <div class="king-h"><b>#${rank} ${esc(b.name || short(b.wallet))}</b><span class="pill ${live ? 'bad' : 'warn'}">${live ? 'Real money' : 'Paper'}</span></div>
-      <p class="muted small">${e.days} days on paper${b.capital ? ` · bot size ${money(b.capital)}` : ''}</p>
+      <p class="muted small">${e.days} day${e.days === 1 ? '' : 's'} on paper${b.capital ? ` · bot size ${money(b.capital)}` : ''}</p>
       <p class="small">Today: <b>${b.today.seen}</b> bot trades seen · <b>${b.today.copied}</b> copied · <b>${b.today.skipped}</b> skipped${b.today.busy ? ` · <span class="muted">${b.today.busy} busy retries</span>` : ''}</p>
       <div class="stats">
         ${statRow('Paper profit', money(p.pnl, 2), sign(p.pnl))}
